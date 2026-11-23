@@ -1,0 +1,2 @@
+# senakrl
+Benim kişiselim 
