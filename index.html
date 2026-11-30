@@ -20,6 +20,25 @@
     .diary{background:#f4e9e8;border-radius:23px;padding:30px;display:grid;grid-template-columns:.8fr 1.2fr;gap:28px}.diary h2{font:600 29px 'Playfair Display',serif;margin:7px 0}.diary p{font-size:13px;color:#817573}.diary-form{display:grid;gap:10px}.diary-form input,.diary-form textarea{width:100%;border:1px solid #e8d7d6;border-radius:12px;padding:12px 14px;background:#fffdfa;color:var(--ink);outline:none}.diary-form textarea{min-height:90px;resize:vertical}.diary-form button{border:0;border-radius:25px;padding:12px 18px;background:#c9959e;color:white;font-weight:700;font-size:12px;cursor:pointer;justify-self:start}.entries{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.entry{background:rgba(255,253,250,.75);border-radius:13px;padding:15px;font-size:13px}.entry small{display:block;color:#a18d87;margin-bottom:5px}.empty{font-size:12px;color:#9a8580}
     footer{padding:35px 0 45px;text-align:center;color:#a1958f;font-size:11px}footer .heart{color:#c58f9a}
     @media(max-width:760px){.links{gap:12px;overflow:auto;white-space:nowrap}.links a{font-size:11px}.hero{grid-template-columns:1fr;padding:54px 0 35px;gap:25px}.hero-art{min-height:220px}.book-stack{font-size:75px}.grid{grid-template-columns:1fr}.wide-grid{grid-template-columns:1fr}.diary{grid-template-columns:1fr;padding:23px}.entries{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}.brand{font-size:22px}.wrap{width:min(100% - 30px,600px)}}
+
+    .publish-panel{background:#f0edf5;border:1px solid #e6deed;border-radius:24px;padding:28px;margin:18px 0 40px}
+    .publish-panel h2{font:600 28px 'Playfair Display',serif;margin:6px 0 8px}
+    .publish-panel .intro{font-size:13px;color:#817783;margin:0 0 20px}
+    .publish-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .publish-form input,.publish-form select,.publish-form textarea{width:100%;border:1px solid #e5dce9;border-radius:12px;padding:12px;background:#fffdfa;color:var(--ink);outline:none}
+    .publish-form textarea{grid-column:1/-1;min-height:90px;resize:vertical}
+    .publish-form button{border:0;border-radius:25px;padding:12px 20px;background:#a995bd;color:white;font-weight:700;cursor:pointer;justify-self:start}
+    .published-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+    .published-item{background:#fffdfa;border:1px solid var(--line);border-radius:16px;padding:16px;overflow:hidden}
+    .published-item img{width:100%;height:150px;object-fit:cover;border-radius:11px;margin-bottom:10px}
+    .published-item small{display:block;color:#a18491;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+    .published-item h3{font:600 19px 'Playfair Display',serif;margin:0 0 7px}
+    .published-item p{font-size:13px;color:#817874;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+    .published-item .remove{margin-top:12px;border:0;background:#f6e9ec;color:#9b6874;padding:7px 11px;border-radius:20px;font-size:11px;cursor:pointer}
+    .gallery-art{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .art-tile{min-height:145px;border-radius:18px;display:grid;place-items:center;font-size:48px;border:1px solid rgba(120,100,100,.08)}
+    @media(max-width:760px){.publish-form,.published-grid,.gallery-art{grid-template-columns:1fr}.publish-form textarea{grid-column:auto}.publish-panel{padding:20px}}
+
   </style>
 </head>
 <body>
@@ -67,12 +86,34 @@
       <div class="entries" id="entries"><div class="empty">Henüz bir not yok. İlk küçük notunu ekleyebilirsin. ♡</div></div>
     </div></section>
   </main>
+
+    <section class="section" id="paylasim"><div class="publish-panel">
+      <div class="eyebrow">senin köşen, senin içeriklerin</div>
+      <h2>Yeni bir şey paylaş ✿</h2>
+      <p class="intro">Kitap alıntını, sevdiğin şarkıyı, günlük notunu, öğrendiğin bilgiyi veya çizimini buraya ekle. Paylaşımların bu tarayıcıda saklanır.</p>
+      <form class="publish-form" id="publishForm">
+        <select id="postCategory" aria-label="Paylaşım kategorisi"><option value="kitap">📚 Kitap alıntısı</option><option value="muzik">🎧 Müzik / şarkı</option><option value="not">☕ Günlük not</option><option value="bilgi">✨ Güncel bilgi</option><option value="cizim">🎨 Çizim</option></select>
+        <input id="postTitle" maxlength="70" placeholder="Başlık / kitap / şarkı adı" required>
+        <textarea id="postBody" maxlength="700" placeholder="Paylaşmak istediğin metni yaz…" required></textarea>
+        <input id="postImage" type="url" placeholder="Çizim veya görsel bağlantısı (isteğe bağlı)">
+        <button type="submit">Paylaşımımı ekle ♡</button>
+      </form>
+      <div class="published-grid" id="publishedPosts"></div>
+    </div></section>
   <footer><div class="wrap">sevgiyle, küçük bir köşeden <span class="heart">♥</span><br><span>biraz benden. · 2026</span></div></footer>
   <script>
     const form=document.getElementById('diaryForm'), entries=document.getElementById('entries');
     let notes=[];try{notes=JSON.parse(localStorage.getItem('birazBendenNotlar')||'[]')}catch(e){notes=[]}
     function render(){entries.innerHTML='';if(!notes.length){entries.innerHTML='<div class="empty">Henüz bir not yok. İlk küçük notunu ekleyebilirsin. ♡</div>';return}notes.slice().reverse().forEach(n=>{const el=document.createElement('article');el.className='entry';const date=document.createElement('small');date.textContent=n.date;const title=document.createElement('strong');title.textContent=n.title;const body=document.createElement('p');body.textContent=n.body;body.style.margin='7px 0 0';el.append(date,title,body);entries.append(el)})}
     form.addEventListener('submit',e=>{e.preventDefault();notes.push({title:document.getElementById('entryTitle').value.trim(),body:document.getElementById('entryText').value.trim(),date:new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})});try{localStorage.setItem('birazBendenNotlar',JSON.stringify(notes))}catch(err){}form.reset();render()});render();
+
+    const publishForm=document.getElementById('publishForm'), publishedPosts=document.getElementById('publishedPosts');
+    const categoryNames={kitap:'Kitaplardan',muzik:'Müzik',not:'Günlük not',bilgi:'Bilgi köşesi',cizim:'Çizim defteri'};
+    let posts=[];try{posts=JSON.parse(localStorage.getItem('birazBendenPaylasimlar')||'[]')}catch(e){posts=[]}
+    function showPosts(){publishedPosts.innerHTML='';posts.slice().reverse().forEach((post,index)=>{const card=document.createElement('article');card.className='published-item';if(post.image){const img=document.createElement('img');img.src=post.image;img.alt=post.title;img.loading='lazy';card.append(img)}const cat=document.createElement('small');cat.textContent=categoryNames[post.category]||'Paylaşım';const heading=document.createElement('h3');heading.textContent=post.title;const body=document.createElement('p');body.textContent=post.body;const remove=document.createElement('button');remove.className='remove';remove.type='button';remove.textContent='Bu paylaşımı sil';remove.addEventListener('click',()=>{posts.splice(posts.length-1-index,1);savePosts()});card.append(cat,heading,body,remove);publishedPosts.append(card)})}
+    function savePosts(){try{localStorage.setItem('birazBendenPaylasimlar',JSON.stringify(posts))}catch(e){}showPosts()}
+    publishForm.addEventListener('submit',e=>{e.preventDefault();posts.push({category:document.getElementById('postCategory').value,title:document.getElementById('postTitle').value.trim(),body:document.getElementById('postBody').value.trim(),image:document.getElementById('postImage').value.trim()});publishForm.reset();savePosts()});showPosts();
+
   </script>
 </body>
 </html>
